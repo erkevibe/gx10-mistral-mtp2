@@ -1,0 +1,30 @@
+--- a/scripts/serve.sh
++++ b/scripts/serve.sh
+@@ -5,6 +5,8 @@
+ export HF_HOME=/work/hfcache
+ export PYTHONPATH=/work/src          # the editable finder loses to the image's own vllm otherwise
+ export VLLM_PLUGINS=""               # don't load the vllm-omni / lmcache plugins that ship in the image
++# Avoid repeating user tool arguments in vLLM serialization warnings.
++export PYTHONWARNINGS="ignore:Pydantic serializer warnings:UserWarning:vllm.entrypoints.generate.base.protocol,ignore:Pydantic serializer warnings:UserWarning:vllm.entrypoints.openai.chat_completion.protocol,ignore:Pydantic serializer warnings:UserWarning:pydantic.main"
+ export TRITON_CACHE_DIR=/work/cache/triton
+ export VLLM_CACHE_ROOT=/work/cache/vllm
+ export FLASHINFER_WORKSPACE_BASE=/work/cache/flashinfer
+@@ -18,7 +20,7 @@
+ fi
+ exec /work/venv/bin/vllm serve /model \
+   --served-model-name nemochonk-nano \
+-  --host 0.0.0.0 --port "${PORT:-8000}" \
++  --host 127.0.0.1 --port "${PORT:-8000}" \
+   --tokenizer-mode mistral --config-format mistral --load-format mistral \
+   --reasoning-parser mistral --tool-call-parser mistral --enable-auto-tool-choice \
+   --enable-prompt-tokens-details \
+--- a/scripts/install.sh
++++ b/scripts/install.sh
+@@ -39,6 +39,7 @@
+ # 4. the fork, editable, precompiled; constraints pin the image's own versions so pip leaves them alone
+ docker exec \
+   -e PIP_CACHE_DIR=/work/.pipcache \
++  -e VLLM_PRECOMPILED_WHEEL_LOCATION=/work/vllm.whl \
+   -e VLLM_USE_PRECOMPILED=1 \
+   -e VLLM_PRECOMPILED_WHEEL_COMMIT="$PRECOMPILED_COMMIT" \
+   -e VLLM_MAIN_CUDA_VERSION=13.2 \

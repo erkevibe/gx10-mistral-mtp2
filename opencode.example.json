@@ -1,0 +1,21 @@
+{
+  "providers": {
+    "mistral-local": {
+      "name": "Mistral GX10",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:18898/v1",
+        "apiKey": "local-only",
+        "headerTimeout": 900000
+      },
+      "models": {
+        "nemochonk-nano": {
+          "name": "nemochonk-nano",
+          "limit": {"context": 1048576, "input": 983040, "output": 65536},
+          "capabilities": {"tools": true, "input": ["text"], "output": ["text"]}
+        }
+      },
+      "body": {"temperature": 1.0, "top_p": 1.0, "min_p": 0.005, "reasoning_effort": "low"}
+    }
+  }
+}

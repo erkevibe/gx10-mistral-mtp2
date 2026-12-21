@@ -1,0 +1,11 @@
+.runtime/
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.whl
+*.safetensors
+*.gguf
+.env*
+working-set.off
+benchmarks/local-*.json

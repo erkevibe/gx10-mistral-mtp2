@@ -1,0 +1,21 @@
+--- a/vllm/config/reasoning.py
++++ b/vllm/config/reasoning.py
+@@ -111,6 +111,18 @@
+             natural_reasoning_end_str, add_special_tokens=False
+         )
+ 
++        # Mistral Tekken encodes special tokens differently in raw text and chat.
++        # Match the same single token IDs as MistralParser. Preserve custom
++        # forced transitions and the general text path for other models.
++        if (self.reasoning_parser == "mistral"
++                and reasoning_start_str == "[THINK]"
++                and reasoning_end_str == natural_reasoning_end_str == "[/THINK]"):
++            vocab = tokenizer.get_vocab()
++            start, end = vocab.get(reasoning_start_str), vocab.get(reasoning_end_str)
++            if start is not None and end is not None and start != end:
++                self._reasoning_start_token_ids = [start]
++                self._reasoning_end_token_ids = [end]
++                self._natural_reasoning_end_token_ids = [end]
+         if (
+             not self._reasoning_start_token_ids
+             or not self._reasoning_end_token_ids
