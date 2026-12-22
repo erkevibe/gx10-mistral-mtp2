@@ -26,3 +26,9 @@ patches/runtime.patch modifies loopback binding, wheel selection and warning
 filters. patches/tekken.patch modifies the Mistral reasoning-token setup.
 The upstream recipe and model are downloaded separately. Paths to upstream
 documentation and notices above refer to the original upstream repository.
+
+Uncensored profile
+2026 - Mistral. The OpenUncensored team publishes the modified NemoChonk
+Nano 95B A7B checkpoint separately under the Mistral 5 Ecosystem Open-Weight
+License. This recipe pins the v2 checkpoint and verifies its files.
+https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored/tree/a9a8737274d631c15ac299a433ce5ef3253b661c

@@ -1,37 +1,44 @@
-# Mistral 5 Nano + MTP2 + WorkingSet v4 на ASUS Ascent GX10
+# Mistral 5 Nano Uncensored на ASUS Ascent GX10
 
-**60/60 за 20 минут 54 секунды** через T3 на одном NVIDIA GB10 с 128 ГБ общей памяти. Скорость потока составила **94,63 ток/с**. На девяти задачах с длинной историей WS v4 сэкономил 60,5 секунды (27,3%). На всём наборе выигрыш составил 17,7 секунды (1,4%).
+**Новая модель в рецепте — [OpenUncensored v2](https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored/tree/a9a8737274d631c15ac299a433ce5ef3253b661c).** Команда OpenUncensored модифицировала веса Mistral 5 Nano Preview (NemoChonk 95B-A7B), сохранив экспертов MXFP4 и модуль MTP. На одном NVIDIA GB10 с 128 ГБ общей памяти модель прошла **60/60 проверок через T3 за 19 минут 4 секунды**.
 
-| На прогретом GX10 | Победитель 21 декабря | WS v4, 22 декабря |
-|---|---:|---:|
-| Зачёт по кругам | 20 / 20 / 20 | 20 / 20 / 20 |
-| Время с инструментами и проверками | 21:11 | **20:54** |
-| Медиана времени задания | 16,73 с | **15,32 с** |
-| Скорость потока T3 | 93,30 ток/с | **94,63 ток/с** |
-| Первый фрагмент, медиана | 530 мс | 560 мс |
-| Первый фрагмент, p95 | 1 792 мс | 1 824 мс |
-| Входные токены вне кеша | 785 929 | 664 824 |
-| Выходные токены | 72 010 | 74 342 |
+| Модель | Зачёт | Время с инструментами и тестами | Поток T3 | Первый токен, медиана |
+|---|---:|---:|---:|---:|
+| **OpenUncensored v2** | **60/60** | **19:04** | 93,62 ток/с | 561 мс |
+| Mistral 5 Nano Preview | 58/60 | 22:32 | 93,49 ток/с | 561 мс |
+| Kitani Abliterated | 57/60 | 21:15 | 93,93 ток/с | 1 198 мс |
 
-Сравниваются две серии по 20 заданий в трёх кругах. Обе используют E32, Sparse W2 и MTP2. Время до первого фрагмента включает ожидание первой порции рассуждения, текста или вызова инструмента. Прямой тест vLLM на восьми ответах приведён [отдельно](benchmarks/README.md#отдельный-тест-движка).
+OpenUncensored сэкономила **3 минуты 28 секунд (15,4%)** относительно оригинала. При почти одинаковой скорости потока она сгенерировала на 22,4% меньше токенов. В серии из 20 заданий по три круга модель прошла все проверки разработки, AIRWAR, работы с инструментами, длинным контекстом и русским языком.
 
-[Методика и результаты](benchmarks/README.md) · [360 запусков в CSV](benchmarks/ws4.csv) · [Пересчёт](benchmarks/ws4.py) · [Glimmer + DFlash2](https://github.com/erkevibe/gx10-meta-dflash2)
+[Подробное сравнение](benchmarks/uncensored.md) · [240 запусков в CSV](benchmarks/uncensored.csv) · [Пересчёт результатов](benchmarks/uncensored.py) · [Предыдущие тесты WS v4](benchmarks/README.md)
 
-## Обновление установленного рецепта
+## Переход с оригинала на Uncensored
 
-Если уже установлен профиль s2 из этого репозитория, остановите только процесс шлюза через Ctrl+C в его терминале. Из каталога рецепта выполните
+Для установленного рецепта из этого репозитория остановите шлюз через Ctrl+C. В каталоге рецепта выполните команды в одном терминале. Сначала остановите исходный контейнер, затем выберите новый профиль.
 
 ```bash
 git pull --ff-only
-.venv/bin/python tests/test_ws4.py
+MISTRAL_PROFILE=stock ./stop.sh
+export MISTRAL_PROFILE=uncensored
+./download.sh
+./start.sh s2
 .venv/bin/python gateway.py
 ```
 
-Шлюз подключится к работающему vLLM. Скачивать веса заново и пересобирать контейнер не требуется. Сохраните прежние значения `ENGINE_PORT` и `GATEWAY_PORT`, если меняли их.
+Профиль использует готовый движок, отдельный каталог весов и контейнер `gx10-mistral-mtp2-uncensored`. В T3 сохраните подключение `mistral-local/nemochonk-nano` и уровень `low`. Профиль выбирается при запуске движка. Обе версии используют один API и работают по очереди.
+
+В новом терминале снова задайте `export MISTRAL_PROFILE=uncensored` перед управлением контейнером. Для возврата к установленному оригиналу остановите шлюз и выполните
+
+```bash
+MISTRAL_PROFILE=uncensored ./stop.sh
+export MISTRAL_PROFILE=stock
+./start.sh s2
+.venv/bin/python gateway.py
+```
 
 ## Стек
 
-T3 Code → OpenCode → локальный шлюз → vLLM → Mistral 5 Nano (NemoChonk 95B-A7B Preview).
+T3 Code → OpenCode → локальный шлюз → vLLM → Mistral 5 Nano Uncensored или Mistral 5 Nano Preview.
 
 - [Рецепт Tech2wild с изменениями для GB10](https://github.com/tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark/pull/4), ревизия [49cdecb](https://github.com/tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark/commit/49cdecb3b27f238efdb51fa3446a8dcff3a19a10). Используются Humming, оптимизации GDP, Sparse W2 и кеш парсера.
 - [Форк vLLM от Mistral](https://github.com/mistral/Mistral5-NemoChonk-Preview/tree/16916ca8d880553d3fa46e40715654c1b6d2f2c3) и [исправление маркеров рассуждений Tekken](patches/tekken.patch). MTP предлагает два следующих токена с сокращённым словарём на 40 704 позиции. Основная модель проверяет предложения.
@@ -50,22 +57,28 @@ T3 Code → OpenCode → локальный шлюз → vLLM → Mistral 5 Nano
 
 ## 1. Подготовить машину
 
-Стенд — Ubuntu 24.04 ARM64, GB10 SM121, Docker с поддержкой NVIDIA GPU, Python 3.12. Требуются Git, curl, sha256sum, python3-venv и доступ к Docker. Освободите GPU перед запуском. Веса занимают около 63 ГБ на диске. Дополнительно понадобится место для образа, исходников и кешей. Модель при загрузке заняла 78,73 ГиБ памяти. Повторная загрузка на стенде заняла около двух минут.
+Стенд — Ubuntu 24.04 ARM64, GB10 SM121, Docker с поддержкой NVIDIA GPU, Python 3.12. Требуются Git, curl, sha256sum, python3-venv и доступ к Docker. Освободите GPU перед запуском. Веса занимают около 63 ГБ на диске. Дополнительно понадобится место для образа, исходников и кешей. Оригинальная модель при загрузке заняла 78,73 ГиБ памяти. Повторная загрузка на стенде заняла около двух минут.
 
-Ознакомьтесь с [условиями использования весов Mistral](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/734979ee6f2e51b194a223139ce58b00f7a6dde2/LICENSE.md). Скрипт получает файлы отдельно из [снимка модели](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/tree/734979ee6f2e51b194a223139ce58b00f7a6dde2) и проверяет [контрольные суммы](weights.sha256).
+Для новой установки выберите профиль перед загрузкой. Веса загружаются с Hugging Face. Условия приведены в [лицензии модели](https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored/blob/a9a8737274d631c15ac299a433ce5ef3253b661c/LICENSE.md).
+
+| Профиль | Веса и SHA-256 | Каталог по умолчанию |
+|---|---|---|
+| `uncensored` | [OpenUncensored v2](https://huggingface.co/OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored/tree/a9a8737274d631c15ac299a433ce5ef3253b661c) · [SHA-256](uncensored.sha256) | `$HOME/models/OpenUncensored-NemoChonk-Nano-95B-A7B-Uncensored` |
+| `stock` | [Mistral Preview](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/tree/734979ee6f2e51b194a223139ce58b00f7a6dde2) · [SHA-256](weights.sha256) | `$HOME/models/NemoChonk-Nano-95B-A7B-Preview` |
 
 ```bash
 git clone https://github.com/erkevibe/gx10-mistral-mtp2.git
 cd gx10-mistral-mtp2
+export MISTRAL_PROFILE=uncensored
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ./download.sh
 ./install.sh
 ```
 
-Каталог весов по умолчанию — `$HOME/models/NemoChonk-Nano-95B-A7B-Preview`. Для готовых весов можно указать абсолютный путь через `export MODEL_DIR=/path/to/model` во всех терминалах. Совпадающие файлы используются повторно. Если загрузка с Hugging Face требует входа, загрузите указанную ревизию авторизованным клиентом в этот каталог. Установщик проверяет файлы ещё раз.
+При отсутствии `MISTRAL_PROFILE` сохраняется прежнее поведение — запуск `stock`. Для нестандартного пути к весам задайте абсолютный путь через `UNCENSORED_MODEL_DIR` для Uncensored или `MODEL_DIR` для оригинала. Сохраняйте эти переменные во всех терминалах, где запускаете скрипты управления. Загрузчик проверяет уже существующие файлы и продолжает прерванную загрузку. Установщик повторно сверяет SHA-256.
 
-Скрипт [prepare.sh](prepare.sh) получает исходники в `.runtime`, применяет патчи и сверяет SHA-256 39 файлов vLLM с рабочей сборкой. Его можно запустить отдельно без GPU. [install.sh](install.sh) создаёт контейнер `gx10-mistral-mtp2` с локальными каталогами, общей сетью хоста, доступом к GPU и весами только для чтения. Установка использует готовые ARM64-библиотеки CUDA 13.2. Код установки выполняется из закреплённой ревизии рецепта.
+Скрипт [prepare.sh](prepare.sh) получает исходники в `.runtime`, применяет патчи и сверяет SHA-256 39 файлов vLLM с рабочей сборкой. Его можно запустить отдельно без GPU. [install.sh](install.sh) создаёт контейнер выбранного профиля с локальными каталогами, общей сетью хоста, доступом к GPU и весами только для чтения. Установка использует готовые ARM64-библиотеки CUDA 13.2. Код установки выполняется из закреплённой ревизии рецепта.
 
 ## 2. Запустить Mistral
 
@@ -96,14 +109,16 @@ curl -fsS http://127.0.0.1:8000/v1/models
 ## 4. Проверить результаты
 
 ```bash
+bash tests/test_profiles.sh
 .venv/bin/python tests/test_policy.py
 .venv/bin/python tests/test_ws.py
 .venv/bin/python tests/test_ws4.py
+python3 benchmarks/uncensored.py
 python3 benchmarks/ws4.py
 python3 benchmarks/summary.py
 python3 benchmarks/decode.py s2
 ```
 
-Тесты шлюза и пересчёт обеих таблиц выполняются без GPU. Последняя команда измеряет работающий vLLM. Режим по умолчанию — `./start.sh s2`. Для сравнения доступны `s0`, `s1` и `s3`, где цифра обозначает число черновых токенов. Между режимами выполните `./stop.sh`. Подробности и формулы приведены в [отчёте](benchmarks/README.md).
+Тесты шлюза и пересчёт таблиц выполняются без GPU. Последняя команда измеряет работающий vLLM. Режим по умолчанию — `./start.sh s2`. Для сравнения доступны `s0`, `s1` и `s3`, где цифра обозначает число черновых токенов. Между режимами выполните `./stop.sh`. Подробности и формулы приведены в [отчёте](benchmarks/README.md).
 
-Лицензия исходных проектов vLLM и рецепта Tech2wild — [Apache 2.0](licenses/Apache-2.0.txt). Авторы и изменения перечислены в [NOTICE](NOTICE). Веса распространяет Mistral отдельно.
+Лицензия исходных проектов vLLM и рецепта Tech2wild — [Apache 2.0](licenses/Apache-2.0.txt). Авторы и изменения перечислены в [NOTICE](NOTICE). Веса публикуют Mistral и OpenUncensored в своих репозиториях на Hugging Face.

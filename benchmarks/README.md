@@ -1,5 +1,7 @@
 # Замеры на одном ASUS Ascent GX10
 
+[Новая модель Mistral 5 Nano Uncensored · 60/60 за 19:04](uncensored.md) · [CSV](uncensored.csv) · [Пересчёт](uncensored.py)
+
 ## WorkingSet v4 и защита от повторов
 
 22 декабря 2026 года · Mistral 5 Nano · vLLM E32, Sparse W2, MTP2 · T3 Code 0.1.14 · OpenCode 2.4.5.

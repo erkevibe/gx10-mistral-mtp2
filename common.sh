@@ -2,8 +2,23 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 export NEMO_HOME="$ROOT/.runtime/engine"
-export MODEL_DIR="${MODEL_DIR:-$HOME/models/NemoChonk-Nano-95B-A7B-Preview}"
-export CONTAINER=gx10-mistral-mtp2
+case "${MISTRAL_PROFILE-stock}" in
+    stock)
+        MODEL_REPO=mistralai/NemoChonk-Nano-95B-A7B-Preview
+        MODEL_REV=734979ee6f2e51b194a223139ce58b00f7a6dde2
+        WEIGHTS="$ROOT/weights.sha256"
+        export MODEL_DIR="${MODEL_DIR:-$HOME/models/NemoChonk-Nano-95B-A7B-Preview}"
+        export CONTAINER=gx10-mistral-mtp2
+        ;;
+    uncensored)
+        MODEL_REPO=OpenUncensored/NemoChonk-Nano-95B-A7B-Uncensored
+        MODEL_REV=a9a8737274d631c15ac299a433ce5ef3253b661c
+        WEIGHTS="$ROOT/uncensored.sha256"
+        export MODEL_DIR="${UNCENSORED_MODEL_DIR:-$HOME/models/OpenUncensored-NemoChonk-Nano-95B-A7B-Uncensored}"
+        export CONTAINER=gx10-mistral-mtp2-uncensored
+        ;;
+    *) echo 'MISTRAL_PROFILE must be stock or uncensored' >&2; exit 2 ;;
+esac
 export PORT="${ENGINE_PORT:-8000}"
 export IMAGE=vllm/vllm-omni:nightly-f6e0087788a977e906200deb77e2605f5a9ca5d1
 export PATCH="$ROOT/.runtime/vllm.patch"

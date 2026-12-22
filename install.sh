@@ -3,7 +3,7 @@ source "$(dirname "$0")/common.sh"
 [[ $(uname -m) == aarch64 ]] || { echo 'Requires Linux aarch64 with NVIDIA GB10' >&2; exit 1; }
 docker info >/dev/null
 check_container
-(cd "$MODEL_DIR" && sha256sum -c "$ROOT/weights.sha256")
+(cd "$MODEL_DIR" && sha256sum -c "$WEIGHTS")
 "$ROOT/prepare.sh"
 cd "$NEMO_HOME"
 wheel_sha=580cdc7b90b56f04fa707fa7a9bd03b9415faa99655034de06d788d24af5f65a
