@@ -6,10 +6,14 @@ import gateway
 def prepare(role, effort="low"):
     request = dict(model=gateway.MODEL, tools=[{"function":{"name":"read"}}],
                    messages=[dict(role="system", content="## T3 Code orchestration"),
-                             dict(role=role,content="example")], reasoning_effort=effort)
+                             dict(role="user",content="example")], reasoning_effort=effort)
+    if role=="tool":
+        request["messages"].extend([
+            dict(role="assistant",tool_calls=[dict(id="one",function=dict(name="read",arguments="{}"))]),
+            dict(role="tool",tool_call_id="one",content="complete")])
     return gateway.policy(request)[0]
 
-for role, limit in [("user",384),("tool",256)]:
+for role, limit in [("user",384),("tool",192)]:
     q=prepare(role)
     assert q["thinking_token_budget"]==limit
     assert q["min_p"]==q["temperature"]==0

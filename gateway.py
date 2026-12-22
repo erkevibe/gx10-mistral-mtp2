@@ -5,6 +5,7 @@ from aiohttp import ClientSession, ClientTimeout, ClientError, web
 
 import mistral_t3
 import t3_workingset as ws
+from ws4 import guard, policy as ws4
 
 MODEL = 'nemochonk-nano'
 PORT = int(os.getenv('ENGINE_PORT', '8000'))
@@ -32,7 +33,15 @@ def policy(body):
     messages = body.get('messages')
     if not isinstance(messages, list) or not messages or not all(isinstance(m, dict) for m in messages):
         raise web.HTTPBadRequest(text='Expected a non-empty messages list')
-    mistral_t3.prepare(body)
+    # Match the original arguments and results before either WorkingSet pass.
+    try:
+        period = guard.detect(body)
+        if period:
+            return guard.response(body, period), None
+        if mistral_t3.prepare(body):
+            body = ws4.apply(body)
+    except (AttributeError, TypeError, ValueError, RecursionError) as exc:
+        raise web.HTTPBadRequest(text='Invalid tool history') from exc
     return ws.apply(body)
 
 
@@ -42,7 +51,9 @@ async def chat(request):
     except (ValueError, UnicodeError) as exc:
         raise web.HTTPBadRequest(text='Invalid JSON') from exc
     async with request.app[LOCK]:
-        body, ticket = policy(body)
+        body, ticket = await asyncio.to_thread(policy, body)
+        if isinstance(body, web.Response):
+            return body
         try:
             async with request.app[CLIENT].post(ENDPOINT, json=body, allow_redirects=False) as upstream:
                 response = web.StreamResponse(status=upstream.status, headers={
